@@ -1,0 +1,7 @@
+node_modules/
+.local-data/
+.cache/
+.env
+.env.*
+!.env.example
+*.log
