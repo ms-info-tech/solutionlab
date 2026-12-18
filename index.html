@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="SolutionLab is an ITMD 504 course project about exploring technology solutions.">
     <title>SolutionLab | ITMD 504</title>
+    <script>
+      // GitHub Pages cannot run this app's API; send visitors to the deployed app.
+      if (location.hostname === "ms-info-tech.github.io") {
+        location.replace("https://d3ayphrmc60xk0.cloudfront.net/");
+      }
+    </script>
+    <link href="/vendor/bootstrap.min.css" rel="stylesheet">
+    <script src="script.js" defer></script>
     <style>
       :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
       * { box-sizing: border-box; }
@@ -19,25 +27,84 @@
       section { margin-top: 3.5rem; }
       h2 { font-size: 1.7rem; margin-bottom: .4rem; }
       ol { display: grid; gap: 1rem; padding: 0; list-style: none; counter-reset: steps; }
-      li { counter-increment: steps; background: white; border: 1px solid #d8e2ea; border-radius: .8rem; padding: 1.2rem; }
-      li::before { content: "0" counter(steps); display: block; font-weight: 800; color: #12649a; margin-bottom: .35rem; }
+      li { background: white; border: 1px solid #d8e2ea; border-radius: .8rem; padding: 1.2rem; overflow-wrap: anywhere; }
+      ol > li { counter-increment: steps; }
+      ol > li::before { content: "0" counter(steps); display: block; font-weight: 800; color: #12649a; margin-bottom: .35rem; }
       li strong { display: block; font-size: 1.12rem; }
       li span { display: block; margin-top: .25rem; }
       a { color: #075b91; text-underline-offset: .15em; }
-      a:focus-visible { outline: 3px solid #e48a16; outline-offset: 3px; }
+      :is(a, button, input, textarea):focus-visible { outline: 3px solid #075b91; outline-offset: 3px; }
+      .skip-link { position: absolute; left: 1rem; top: 0; z-index: 1; transform: translateY(-120%); background: white; padding: .6rem; }
+      .skip-link:focus { transform: translateY(0); }
+      .demo-panel { border-color: #d8e2ea; }
+      .demo-panel .card-body { padding: clamp(1.25rem, 4vw, 2rem); }
       footer { border-top: 1px solid #d8e2ea; margin-top: 3.5rem; padding-top: 1.2rem; color: #526171; }
       @media (min-width: 670px) { ol { grid-template-columns: repeat(3, 1fr); } }
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#need-input">Skip to the need box</a>
     <header><span>SolutionLab</span></header>
     <main>
       <p class="eyebrow">ITMD 504 course project</p>
-      <h1>Explore the right tech for a real need.</h1>
-      <p class="lead">SolutionLab is a web app in progress. Its goal is to help someone describe a problem, review possible technology solutions, and plan a next step.</p>
-      <p class="notice">Early preview — features are still being built.</p>
+      <h1>Find a tech tool that fits your need.</h1>
+      <p class="lead">Tell us what you want to do. The app will suggest one tool and tell you why it may help.</p>
+      <p class="notice">You can try a suggestion without an account. Sign in if you want to save it.</p>
+      <section aria-labelledby="account-heading" class="card demo-panel">
+        <div class="card-body">
+          <h2 id="account-heading">Your local account</h2>
+          <p id="account-intro">Sign in to save plans. Each account can only open, edit, or delete its own plans. Use a made-up username and a new test password, not one you use elsewhere.</p>
+          <form id="account-form" hidden>
+            <label for="username" class="form-label">Username</label>
+            <input id="username" class="form-control mb-3" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_-]{3,32}" required aria-describedby="account-help">
+            <label for="password" class="form-label">Password</label>
+            <input id="password" type="password" class="form-control mb-3" autocomplete="current-password" minlength="15" maxlength="128" required aria-describedby="account-help">
+            <p id="account-help">Username: 3–32 letters, numbers, dashes, or underscores. Password: 15–128 characters. These accounts stay on this computer. Password recovery is not built yet.</p>
+            <button type="submit" class="btn btn-primary" id="sign-in">Sign in</button>
+            <button type="submit" class="btn btn-outline-primary" id="create-account">Create local account</button>
+          </form>
+          <div id="public-account" hidden>
+            <a class="btn btn-primary" href="/auth/login">Sign in securely</a>
+            <a class="btn btn-outline-primary" href="/auth/login?signup=1">Create account</a>
+            <p class="mt-3">Sign-in and password recovery are handled by Amazon Cognito. Use fictional information for this course preview.</p>
+          </div>
+          <button id="sign-out" type="button" class="btn btn-outline-primary" hidden>Sign out</button>
+          <p id="account-message" class="mt-3" role="status">Checking sign-in…</p>
+        </div>
+      </section>
+      <section aria-labelledby="demo-heading">
+        <div class="card shadow-sm demo-panel">
+          <div class="card-body">
+            <h2 id="demo-heading" class="card-title">Try a simple suggestion</h2>
+            <p id="demo-intro">Try a made-up need, like keeping track of books for a club. Choose Save plan to keep your example on this computer.</p>
+            <form id="need-form" novalidate>
+              <label for="need-input" class="form-label">What do you need help with?</label>
+              <textarea id="need-input" class="form-control" rows="4" maxlength="400" aria-describedby="need-help" placeholder="Example: I need to track tasks for a small team."></textarea>
+              <p id="need-help" class="form-text">Use a made-up example. Do not enter private details.</p>
+              <button type="submit" class="btn btn-primary">Review options</button>
+              <p id="form-message" class="mt-3 mb-0" role="status" aria-live="polite"></p>
+            </form>
+            <div id="result-panel" class="alert alert-info mt-4" aria-live="polite" hidden>
+              <h3 class="h5">A possible starting point</h3>
+              <p id="result-title" class="fw-bold mb-1"></p>
+              <p id="result-reason" class="mb-1"></p>
+              <p id="tradeoff-row" class="mb-1" hidden><strong>One limit:</strong> <span id="result-tradeoff"></span></p>
+              <p class="small">This is a rule-based learning example, not professional advice.</p>
+              <button id="save-plan" type="button" class="btn btn-primary">Save plan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="saved-heading">
+        <h2 id="saved-heading">My saved plans — local demo</h2>
+        <p id="saved-intro">Only fictional examples. Your saved plans belong to your local account. This app is not open to the public.</p>
+        <p>Use Edit plan to change a need and its suggestion. Delete plan asks you to confirm on this page. Choose Keep plan to cancel.</p>
+        <button id="refresh-plans" type="button" class="btn btn-outline-primary">Refresh plans</button>
+        <p id="saved-message" role="status"></p>
+        <ul id="saved-plans" class="list-unstyled"></ul>
+      </section>
       <section aria-labelledby="plan-heading">
-        <h2 id="plan-heading">What is planned</h2>
+        <h2 id="plan-heading">How it works</h2>
         <ol>
           <li><strong>Describe a need</strong><span>Enter a goal and a few requirements.</span></li>
           <li><strong>Review options</strong><span>See possible approaches and why they may fit.</span></li>
@@ -45,7 +112,7 @@
         </ol>
       </section>
       <footer>
-        <p>This is a learning project. View the <a href="https://github.com/ms-info-tech/solutionlab">public GitHub repository</a> for its source and progress.</p>
+        <p>This is a class project. The <a href="https://github.com/ms-info-tech/solutionlab">public project files</a> show the source and how the app was built.</p>
       </footer>
     </main>
   </body>

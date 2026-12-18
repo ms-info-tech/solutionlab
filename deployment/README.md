@@ -1,0 +1,7 @@
+# SolutionLab cloud release files
+
+These are the deployment-only source files used for the November 30, 2026 AWS release. In the release ZIP, `index.js` and `package.json` sit beside the seven application files from the repository root, so `index.js` can import `./public.js`. The lockfile was used to install the pinned production dependencies; it was not placed in the ZIP. `index.js` loads the private state key from AWS Secrets Manager at runtime and then starts the same `public.js` app. The key's value, AWS account credentials, installed dependencies, and the private release ZIP are not included here.
+
+The deployed revision is `rev-tfomu`. On December 18, 2026, the AWS Web Function endpoint reported that this active revision received 100% of traffic, and CloudFront reported that the public distribution was deployed and pointed to that endpoint. The preserved local release ZIP has SHA-256 `1dfb5a8799843e236e79a8c790bf1fbd0e079caa338552633a57fc4a5afa3bf5`.
+
+The six JavaScript application files in this repository match the preserved package: `script.js`, `server.js`, `public.js`, `public-auth.js`, `dynamo-assessment-store.js`, and `recommendation.js`. The current `index.html` adds a GitHub Pages redirect and changes its source-link wording; the deployed version was checked against the preserved ZIP. This check does not reproduce private AWS configuration or establish that a new user can sign in today. The release was deployed directly, not through a continuous-deployment pipeline.

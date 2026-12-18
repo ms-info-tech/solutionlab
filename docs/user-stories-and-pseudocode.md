@@ -1,114 +1,88 @@
-# SolutionLab project plan
+# What I want SolutionLab to do
 
-Updated November 22, 2026.
+November 29, 2026 · My local app
 
-Describe a need → Get a recommendation → Read the result. Then save a plan and open it later. Use made-up examples, not private information.
+I built this project around one question: what tool could help with this need? Someone can try a made-up example without sharing private information. These stories describe the tested local app. The separate cloud app was deployed on November 30, 2026. The GitHub Pages address redirects to that cloud app.
 
-The online site is still the first preview. The form, server, and save/open features are built in the local working copy. Editing, deleting, and hosting the full app are next. User access checks are also needed before saved plans can be offered online.
+## 1. Enter a need
 
-## 1. Enter a need and see a result
-
-**User story:** As a user, I want to describe a technology need so I can get a useful starting point.
-
-**Acceptance criteria**
-
-- A labeled need box and Review options button exist.
-- A blank entry or one over 400 characters shows a clear message.
-- A valid entry shows a recommendation and a reason.
-- The user can choose to save the result.
-
-**Pseudocode**
+I can type a made-up need and ask for help. A blank need or one over 400 characters gets a message. A good entry gets a tool, a reason, and one limit. If the request fails, my words stay in the box.
 
 ```text
-User enters a made-up technology need.
-User selects Review options.
-If the entry is blank or too long, show a message and stop.
-Otherwise, send the need to the server.
-Show the recommendation and its reason.
-If the request fails, ask the user to try again.
+CHECK the need before sending it.
+IF it is blank or too long, show what to fix.
+ELSE ask the server and show its reply.
 ```
 
-**Status:** Built locally. Not yet added to the online site.
+## 2. Pick a tool
 
-## 2. Get a recommendation from the server
-
-**User story:** As a user, I want the server to handle recommendations so the same rules are used each time.
-
-**Acceptance criteria**
-
-- The page sends the need to an Express API.
-- The server checks the entry before using it.
-- Simple rules choose an inventory list, task board, calendar, or needs list.
-- The API returns the recommendation and reason as JSON.
-
-**Pseudocode**
+I want the page and saved plan to give the same answer. My Express server trims the text, checks it again, and sends the result back as JSON. For “We need to plan our meetings,” the result is a shared calendar. A calendar tracks meeting dates, not who finished each task.
 
 ```text
-Receive the request.
-Read the need and remove extra spaces at its ends.
-If the need is not valid, return an error.
-Use the rules to choose a recommendation.
-Return the recommendation and reason as JSON.
-Show the result on the page.
+IF the need mentions stock or inventory, suggest a list.
+ELSE IF it mentions tasks or projects, suggest a task board.
+ELSE IF it mentions schedules, appointments, or meetings, suggest a calendar.
+ELSE suggest a short list of needs.
 ```
 
-**Status:** Built locally. Recommendations use simple rules.
+## 3. Save and open my plan
 
-## 3. Save and open a plan
-
-**User story:** As a user, I want to save a plan so I can read it later.
-
-**Acceptance criteria**
-
-- Save plan stores the need, recommendation, and date in MongoDB.
-- The page shows saved plans and lets the user open one.
-- Saved plans remain after the local server restarts.
-- A failed save shows an error, not a success message.
-
-**Pseudocode**
+My local database keeps the need, suggestion, date, and owner. My list shows only my plans. If the save fails, my page shows an error. A saved plan should still open after a restart.
 
 ```text
-User selects Save plan.
-Check the need and generate its recommendation on the server.
-Save the plan in MongoDB.
-Show success only after the save works.
-Load the list of saved plans.
-When the user opens a plan, show its need and recommendation.
-If saving or opening fails, show an error.
+IF I am signed out, stop.
+SAVE the plan under the owner from my session.
+OPEN it only when both its ID and owner match.
 ```
 
-**Status:** Saving and opening are built locally. Editing and deleting are still planned.
+## 4. Edit my plan
 
-## 4. Edit and delete a plan — planned
-
-**User story:** As a user, I want to change or remove my own plans so my saved list stays useful.
-
-**Acceptance criteria**
-
-- Users can change or remove only their own plans.
-- An edit is checked before it is saved.
-- The user must confirm before a plan is deleted.
-- Cancel leaves the plan unchanged.
-
-**Pseudocode**
+I can open the edit box with my saved need already in it. Both the page and the server check the new text. A good edit updates the same record and gives it a new suggestion. A blank edit keeps my old plan. Another account cannot edit it.
 
 ```text
-Select a plan and check that the user may change it.
-For Edit, show the current need.
-Check the new entry and generate a new recommendation.
-Save the changes and show the updated plan.
-For Delete, ask the user to confirm.
-If confirmed, remove the plan and refresh the list.
-If cancelled, leave the plan unchanged.
+IF I cancel, keep the old plan and return to Edit plan.
+IF my edit is valid and the plan is mine, update that plan.
+AFTER a confirmed save, refresh the list. If unsure, ask me to refresh.
 ```
 
-## Project links
+## 5. Delete only the plan I choose
+
+My page names the plan and puts focus on Keep plan first. Cancel sends no delete request. The server needs my valid session, the matching plan ID and owner, and my confirmation. Once deleted, the plan stays gone after restart.
+
+```text
+IF I choose Keep plan, change nothing.
+IF I confirm, delete only the matching plan I own.
+REFRESH the list after success. Show an error if the delete is not confirmed.
+```
+
+## 6. Keep accounts separate
+
+My local app stores a salted password hash, not a plain password. The browser gets a random session token; the database keeps its hash. Expired sessions cannot open plans. Old records with no owner stay hidden. Sign-out clears the page and puts focus on Username. Sign-in moves focus to the need box unless I already moved elsewhere.
+
+```text
+CHECK the session on every saved-plan request.
+USE the signed-in account, not an owner ID from the page.
+WHEN the account changes, clear old plans and ignore late replies.
+```
+
+## 7. Try the whole local demo
+
+I want my edit to stay saved when I leave and come back. I also want to know that another account can’t open my plan. The local checks used two made-up accounts, not real cloud accounts.
+
+```text
+SAVE and edit a plan as account A.
+CHECK that account B cannot see or change it.
+RETURN as A. Reopen the edit, cancel one delete, then confirm it.
+RELOAD and check that only the selected plan is gone.
+```
+
+## How my local checks work
+
+My [page and database test](../tests/journey.test.js) checks that a saved edit shows up again after I sign back in and reload. My [account tests](../tests/access.test.js) check that one account cannot open another account’s plan. My [demo instructions](../README.md) explain how to run the app on one computer. These local checks do not replace live cloud testing.
+
+## My project links
 
 - Repository: https://github.com/ms-info-tech/solutionlab
-- Public preview: https://ms-info-tech.github.io/solutionlab/
-- Existing form story: https://hawk-team-byqo1uak.atlassian.net/browse/SCRUM-5
-- Server recommendation story: https://hawk-team-byqo1uak.atlassian.net/browse/SCRUM-6
-- MongoDB save/reopen story: https://hawk-team-byqo1uak.atlassian.net/browse/SCRUM-7
-
-Jira may ask you to sign in.
-
+- Full cloud app: https://d3ayphrmc60xk0.cloudfront.net/
+- GitHub Pages address (redirects to the full cloud app): https://ms-info-tech.github.io/solutionlab/
+Private course-tracker links are not included in this public repository.
