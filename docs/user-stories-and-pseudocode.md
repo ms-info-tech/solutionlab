@@ -2,7 +2,7 @@
 
 November 29, 2026 · My local app
 
-I built this project around one question: what tool could help with this need? Someone can try a made-up example without sharing private information. These stories describe the tested local app. The separate cloud app was deployed on November 30, 2026. The GitHub Pages address redirects to that cloud app.
+I built this project around one question: what tool could help with this need? Someone can try a made-up example without sharing private information. These stories describe the tested local app. The separate cloud app was deployed on November 30, 2026. Use the cloud-app link below; GitHub Pages may still show an older static preview.
 
 ## 1. Enter a need
 
@@ -84,5 +84,5 @@ My [page and database test](../tests/journey.test.js) checks that a saved edit s
 
 - Repository: https://github.com/ms-info-tech/solutionlab
 - Full cloud app: https://d3ayphrmc60xk0.cloudfront.net/
-- GitHub Pages address (redirects to the full cloud app): https://ms-info-tech.github.io/solutionlab/
+- GitHub Pages address (may still show an older static preview): https://ms-info-tech.github.io/solutionlab/
 Private course-tracker links are not included in this public repository.
